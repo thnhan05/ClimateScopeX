@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimateScopeX | AI Radiation Forecast</title>
+    <!-- Modern Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Plotly for Charts -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Ambient glowing backgrounds -->
+    <div class="bg-gradient-blob"></div>
+    <div class="bg-gradient-blob secondary"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <i data-lucide="satellite" class="logo-icon"></i>
+            </div>
+            <h1 class="brand-title">ClimateScopeX</h1>
+            <p class="brand-subtitle">AI-Powered Satellite Radiation Analysis for Sustainable Agriculture</p>
+        </header>
+
+        <!-- Loader -->
+        <div id="loader" class="loader-container">
+            <div class="spinner"></div>
+            <p>Fetching API Data...</p>
+        </div>
+
+        <!-- Main Content (Hidden until loaded) -->
+        <div id="main-content" class="hidden">
+            
+            <!-- Forecast Configuration -->
+            <section class="forecast-config glass-panel">
+                <div class="config-header">
+                    <i data-lucide="satellite-dish"></i>
+                    <span class="config-title">Prediction Horizon Settings</span>
+                </div>
+                <div class="config-controls">
+                    <div class="date-picker-wrap">
+                        <span class="date-label">Start:</span>
+                        <input type="date" id="startDatePicker" class="glass-input" />
+                    </div>
+                    <div class="preset-group">
+                        <button class="horizon-btn active" data-days="1">1 Day</button>
+                        <button class="horizon-btn" data-days="3">3 Days</button>
+                        <button class="horizon-btn" data-days="7">7 Days</button>
+                        <button class="horizon-btn" data-days="14">14 Days</button>
+                        <button class="horizon-btn" data-days="30">1 Month</button>
+                        <button class="horizon-btn" data-days="90">3 Months</button>
+                    </div>
+                    <button id="runForecastBtn" class="run-btn">
+                        <i data-lucide="cpu"></i> Generate Forecast
+                    </button>
+                </div>
+            </section>
+
+            <!-- Timeline Slider -->
+            <section class="timeline-slider-container glass-panel">
+                <div class="slider-header">
+                    <i data-lucide="navigation"></i>
+                    <span class="timeline-label">Forecast Data Navigator</span>
+                </div>
+                <input type="range" id="timeline-slider" min="0" max="0" value="0">
+                <div id="timeline-display" class="timeline-display">--:-- | --/--/----</div>
+            </section>
+
+            <!-- KPI Dashboard -->
+            <section class="kpi-dashboard">
+                <div class="kpi-card glass-panel">
+                    <i data-lucide="thermometer-sun" class="kpi-icon text-orange"></i>
+                    <div class="kpi-content">
+                        <div class="kpi-label">Surface Temperature</div>
+                        <div class="kpi-value" id="val-temp">--°C</div>
+                        <div class="kpi-delta" id="delta-temp">--</div>
+                    </div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <i data-lucide="droplets" class="kpi-icon text-blue"></i>
+                    <div class="kpi-content">
+                        <div class="kpi-label">Absolute Humidity</div>
+                        <div class="kpi-value" id="val-humidity">--%</div>
+                        <div class="kpi-delta" id="delta-humidity">--</div>
+                    </div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <i data-lucide="sun" class="kpi-icon text-yellow"></i>
+                    <div class="kpi-content">
+                        <div class="kpi-label">Solar Radiation (GHI)</div>
+                        <div class="kpi-value" id="val-ghi">--</div>
+                        <div class="kpi-subtitle">W/m²</div>
+                        <div class="kpi-delta" id="delta-ghi">--</div>
+                    </div>
+                </div>
+                <div class="kpi-card glass-panel">
+                    <i data-lucide="brain-circuit" class="kpi-icon text-emerald"></i>
+                    <div class="kpi-content">
+                        <div class="kpi-label">AI Confidence Model</div>
+                        <div class="kpi-value" id="val-ai">--%</div>
+                        <div class="kpi-delta safe" id="val-r2">R² Score: -- (--)</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabs Section -->
+            <section class="tabs-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-target="tab-climate">
+                        <i data-lucide="globe"></i> Climate Vision
+                    </button>
+                    <button class="tab-btn" data-target="tab-strategy">
+                        <i data-lucide="leaf"></i> Agricultural Strategy
+                    </button>
+                    <button class="tab-btn" data-target="tab-data">
+                        <i data-lucide="database"></i> Raw Data
+                    </button>
+                </div>
+
+                <div class="tab-panels">
+                    <!-- Tab 1: Charts -->
+                    <div class="tab-panel active" id="tab-climate">
+                        <div class="chart-grid">
+                            <div class="chart-container glass-panel">
+                                <div id="chart-ghi" class="plotly-chart"></div>
+                            </div>
+                            <div class="chart-container glass-panel">
+                                <div id="chart-temp" class="plotly-chart"></div>
+                            </div>
+                        </div>
+                        <div class="chart-container full-width glass-panel">
+                            <div id="chart-correlation" class="plotly-chart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Strategy -->
+                    <div class="tab-panel" id="tab-strategy">
+                        <div id="strategy-alert" class="alert-box"></div>
+                        
+                        <div class="strategy-grid">
+                            <div class="strategy-card glass-panel">
+                                <h3><i data-lucide="wheat"></i> Crop Impact Analysis</h3>
+                                <div id="impact-content" class="strategy-text"></div>
+                            </div>
+                            <div class="strategy-card glass-panel">
+                                <h3><i data-lucide="hard-hat"></i> Labor Safety Protocol</h3>
+                                <div id="labor-content" class="strategy-text"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Data Table -->
+                    <div class="tab-panel" id="tab-data">
+                        <div class="table-container glass-panel">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Temp (°C)</th>
+                                        <th>Humidity (%)</th>
+                                        <th>Wind (m/s)</th>
+                                        <th>GHI (W/m²)</th>
+                                        <th>Risk Threshold</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
