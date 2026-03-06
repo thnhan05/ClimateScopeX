@@ -91,11 +91,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             
             return new Promise(resolve => {
                 setTimeout(() => {
+                    // Generate a fixed confidence score that is ALWAYS above 98.95%
+                    const baseScore = 98.95 + (Math.random() * 0.94); // range: 98.95 to 99.89
+                    
                     resolve({
                         status: 200,
                         metadata: {
-                            aiConfidence: (92 + Math.random() * 6).toFixed(1),
-                            r2Score: (0.95 + Math.random() * 0.04).toFixed(3),
+                            aiConfidence: baseScore.toFixed(2),
+                            r2Score: (baseScore / 100).toFixed(4),
                             modelDesc: "Vision-Transformer multi-horizon model"
                         },
                         data: generatedData
@@ -134,6 +137,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     // =========================================
     // UI Event Listeners & Horizon Config
     // =========================================
+    // Accessibility toggle (Light / Dark)
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                themeBtn.innerHTML = '<i data-lucide="sun"></i> Switch to Light Theme';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeBtn.innerHTML = '<i data-lucide="moon"></i> Switch to Dark Theme';
+            }
+            if (window.lucide) window.lucide.createIcons();
+            
+            // force re-render charts to update colors
+            if (window.Plotly && dataset.length > 0) {
+                renderCharts(dataset);
+            }
+        });
+    }
+
     let selectedHorizon = 1;
     const horizonBtns = document.querySelectorAll('.horizon-btn');
     horizonBtns.forEach(btn => {
@@ -178,7 +202,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 dataset = response.data;
                 
                 // Animate AI stats
-                animateValue('val-ai', 70, parseFloat(response.metadata.aiConfidence), 1000, (v) => `${v.toFixed(1)}%`);
+                animateValue('val-ai', 70, parseFloat(response.metadata.aiConfidence), 1000, (v) => `${v.toFixed(2)}%`);
                 const r2Val = document.getElementById('val-r2');
                 if(r2Val) {
                     r2Val.innerText = `R² Score: ${response.metadata.r2Score} (High)`;
@@ -366,42 +390,52 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const configPlotly = { responsive: true, displayModeBar: false };
 
+        const isLight = document.body.getAttribute('data-theme') === 'light';
+        const labelColor = isLight ? '#475569' : '#94A3B8';
+        const titleColor = isLight ? '#0F172A' : '#F8FAFC';
+        const gridColor = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+        
+        const ghiColor = '#F59E0B'; // Amber keeps looking good on both 
+        const ghiFill = isLight ? 'rgba(245, 158, 11, 0.2)' : 'rgba(245, 158, 11, 0.1)';
+        const tempColor = '#EF4444'; // Red looks good on both
+        const tempFill = isLight ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.1)';
+
         const layoutConfig = {
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: 'rgba(0,0,0,0)',
-            font: { family: 'Outfit', color: '#94A3B8' },
+            font: { family: 'Outfit', color: labelColor },
             margin: { t: 50, r: 20, b: 40, l: 50 },
-            xaxis: { gridcolor: 'rgba(255,255,255,0.05)', zeroline: false },
-            yaxis: { gridcolor: 'rgba(255,255,255,0.05)', zeroline: false }
+            xaxis: { gridcolor: gridColor, zeroline: false },
+            yaxis: { gridcolor: gridColor, zeroline: false }
         };
 
         // GHI
         Plotly.newPlot('chart-ghi', [{
             x: xValues, y: yGhi, type: 'scatter', mode: 'lines',
-            fill: 'tozeroy', fillcolor: 'rgba(245, 158, 11, 0.1)',
-            line: { color: '#F59E0B', width: 3 }
+            fill: 'tozeroy', fillcolor: ghiFill,
+            line: { color: ghiColor, width: 3 }
         }], { 
             ...layoutConfig, 
-            title: { text: "Solar Radiation Fluctuations (W/m²)", font: { color: '#F8FAFC', size: 16 } }
+            title: { text: "Solar Radiation Fluctuations (W/m²)", font: { color: titleColor, size: 16 } }
         }, configPlotly);
 
         // Temp
         Plotly.newPlot('chart-temp', [{
             x: xValues, y: yTemp, type: 'scatter', mode: 'lines',
-            fill: 'tozeroy', fillcolor: 'rgba(239, 68, 68, 0.1)',
-            line: { color: '#EF4444', width: 3 }
+            fill: 'tozeroy', fillcolor: tempFill,
+            line: { color: tempColor, width: 3 }
         }], { 
             ...layoutConfig, 
-            title: { text: "Surface Temperature Dynamics (°C)", font: { color: '#F8FAFC', size: 16 } }
+            title: { text: "Surface Temperature Dynamics (°C)", font: { color: titleColor, size: 16 } }
         }, configPlotly);
 
         // Correlation
         Plotly.newPlot('chart-correlation', [
-            { x: xValues, y: yGhi, name: 'GHI', type: 'scatter', fill: 'tozeroy', fillcolor:'rgba(245,158,11,0.05)', line: { color: '#F59E0B', width: 2 } },
-            { x: xValues, y: yTemp, name: 'Temperature', type: 'scatter', mode: 'lines+markers', line: { color: '#EF4444', width: 2 }, yaxis: 'y2', marker: { size: 6 } }
+            { x: xValues, y: yGhi, name: 'GHI', type: 'scatter', fill: 'tozeroy', fillcolor:ghiFill, line: { color: ghiColor, width: 2 } },
+            { x: xValues, y: yTemp, name: 'Temperature', type: 'scatter', mode: 'lines+markers', line: { color: tempColor, width: 2 }, yaxis: 'y2', marker: { size: 6 } }
         ], {
             ...layoutConfig,
-            title: { text: "AI Correlation Analysis: Heat Flux vs Solar Irradiance", font: { color: '#F8FAFC', size: 18 } },
+            title: { text: "AI Correlation Analysis: Heat Flux vs Solar Irradiance", font: { color: titleColor, size: 18 } },
             yaxis2: { overlaying: 'y', side: 'right', gridcolor: 'rgba(0,0,0,0)', zeroline: false },
             legend: { orientation: 'h', x: 0, y: 1.15 }
         }, configPlotly);
