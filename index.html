@@ -3,190 +3,345 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClimateScopeX | AI Radiation Forecast</title>
-    <!-- Modern Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>AgriScopeX | AI Precision Agriculture</title>
+    <!-- Eco-Premium typography for a fresh, natural look -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <!-- Plotly for Charts -->
+    <!-- External Libs -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <!-- Ambient glowing backgrounds -->
-    <div class="bg-gradient-blob"></div>
-    <div class="bg-gradient-blob secondary"></div>
+    <div id="particles-bg"></div>
 
-    <div class="app-container">
-        <!-- Header -->
-        <header class="header">
-            <div class="logo-container">
-                <i data-lucide="satellite" class="logo-icon"></i>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i data-lucide="satellite" class="brand-icon"></i>
+                <h2>AgriScopeX</h2>
             </div>
-            <h1 class="brand-title">ClimateScopeX</h1>
-            <p class="brand-subtitle">AI-Powered Satellite Radiation Analysis for Sustainable Agriculture</p>
-            <button id="themeToggleBtn" class="theme-toggle-btn">
-                <i data-lucide="sun"></i> Switch to Light Theme
-            </button>
-        </header>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="view-intro"><i data-lucide="presentation"></i> Pitch Deck</a>
+                <a href="#" class="nav-item" data-target="view-dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-target="view-pest"><i data-lucide="bug"></i> Pest Intelligence</a>
+                <a href="#" class="nav-item" data-target="view-env"><i data-lucide="cloud-sun"></i> Environment</a>
+                <a href="#" class="nav-item" data-target="view-soil"><i data-lucide="sprout"></i> Soil Health</a>
+                <a href="#" class="nav-item" data-target="view-solar"><i data-lucide="sun"></i> Solar Energy</a>
+                <a href="#" class="nav-item" data-target="view-season"><i data-lucide="bar-chart-2"></i> Seasonal Analytics</a>
+                <a href="#" class="nav-item" data-target="view-ai"><i data-lucide="brain"></i> AI Insights</a>
+            </nav>
+        </aside>
 
-        <!-- Loader -->
-        <div id="loader" class="loader-container">
-            <div class="spinner"></div>
-            <p>Fetching API Data...</p>
-        </div>
-
-        <!-- Main Content (Hidden until loaded) -->
-        <div id="main-content" class="hidden">
-            
-            <!-- Unified Control Panel -->
-            <section class="control-panel glass-panel">
-                <div class="forecast-config">
-                    <div class="config-header">
-                        <i data-lucide="satellite-dish"></i>
-                        <span class="config-title">Prediction Horizon Settings</span>
-                    </div>
-                    <div class="config-controls">
-                        <div class="date-picker-wrap">
-                            <span class="date-label">Start:</span>
-                            <input type="date" id="startDatePicker" class="glass-input" />
-                        </div>
-                        <div class="preset-group">
-                            <button class="horizon-btn active" data-days="1">1 Day</button>
-                            <button class="horizon-btn" data-days="3">3 Days</button>
-                            <button class="horizon-btn" data-days="7">7 Days</button>
-                            <button class="horizon-btn" data-days="14">14 Days</button>
-                            <button class="horizon-btn" data-days="30">1 Month</button>
-                            <button class="horizon-btn" data-days="90">3 Months</button>
-                        </div>
-                        <button id="runForecastBtn" class="run-btn">
-                            <i data-lucide="cpu"></i> Deploy AI Forecast Model
-                        </button>
-                    </div>
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- TOP BAR -->
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h1>AgriScopeX Farm Intelligence Center</h1>
                 </div>
-
-                <div class="timeline-divider"></div>
-
-                <div class="timeline-config">
-                    <div class="slider-header">
-                        <i data-lucide="navigation"></i>
-                        <span class="timeline-label">Forecast Data Navigator</span>
+                <div class="topbar-status">
+                    <div class="ai-status">
+                        <span class="pulse-dot"></span> AI Active
                     </div>
-                    <div class="slider-wrapper">
-                        <input type="range" id="timeline-slider" min="0" max="0" value="0">
-                        <div id="timeline-display" class="timeline-display">--:-- | --/--/----</div>
-                    </div>
+                    <div class="clock" id="realtime-clock">--:--:--</div>
                 </div>
-            </section>
+            </header>
 
-            <!-- KPI Dashboard -->
-            <section class="kpi-dashboard">
-                <div class="kpi-card glass-panel">
-                    <i data-lucide="thermometer-sun" class="kpi-icon text-orange"></i>
-                    <div class="kpi-content">
-                        <div class="kpi-label">Surface Temperature</div>
-                        <div class="kpi-value" id="val-temp">--°C</div>
-                        <div class="kpi-delta" id="delta-temp">--</div>
-                    </div>
-                </div>
-                <div class="kpi-card glass-panel">
-                    <i data-lucide="droplets" class="kpi-icon text-blue"></i>
-                    <div class="kpi-content">
-                        <div class="kpi-label">Absolute Humidity</div>
-                        <div class="kpi-value" id="val-humidity">--%</div>
-                        <div class="kpi-delta" id="delta-humidity">--</div>
-                    </div>
-                </div>
-                <div class="kpi-card glass-panel">
-                    <i data-lucide="sun" class="kpi-icon text-yellow"></i>
-                    <div class="kpi-content">
-                        <div class="kpi-label">Solar Radiation (GHI)</div>
-                        <div class="kpi-value" id="val-ghi">--</div>
-                        <div class="kpi-subtitle">W/m²</div>
-                        <div class="kpi-delta" id="delta-ghi">--</div>
-                    </div>
-                </div>
-                <div class="kpi-card glass-panel">
-                    <i data-lucide="brain-circuit" class="kpi-icon text-emerald"></i>
-                    <div class="kpi-content">
-                        <div class="kpi-label">AI Confidence Model</div>
-                        <div class="kpi-value" id="val-ai">--%</div>
-                        <div class="kpi-delta safe" id="val-r2">R² Score: -- (--)</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Tabs Section -->
-            <section class="tabs-container">
-                <div class="tab-buttons">
-                    <button class="tab-btn active" data-target="tab-climate">
-                        <i data-lucide="globe"></i> Climate Vision
-                    </button>
-                    <button class="tab-btn" data-target="tab-strategy">
-                        <i data-lucide="leaf"></i> Agricultural Strategy
-                    </button>
-                    <button class="tab-btn" data-target="tab-data">
-                        <i data-lucide="database"></i> Raw Data
-                    </button>
-                </div>
-
-                <div class="tab-panels">
-                    <!-- Tab 1: Charts -->
-                    <div class="tab-panel active" id="tab-climate">
-                        <div class="chart-grid">
-                            <div class="chart-container glass-panel">
-                                <div id="chart-ghi" class="plotly-chart"></div>
-                            </div>
-                            <div class="chart-container glass-panel">
-                                <div id="chart-temp" class="plotly-chart"></div>
-                            </div>
-                        </div>
-                        <div class="chart-container full-width glass-panel">
-                            <div id="chart-correlation" class="plotly-chart"></div>
-                        </div>
-                    </div>
-
-                    <!-- Tab 2: Strategy -->
-                    <div class="tab-panel" id="tab-strategy">
-                        <div id="strategy-alert" class="alert-box"></div>
+            <div id="views-container">
+                <!-- =====================================
+                     VIEW: PROJECT OVERVIEW (PITCH)
+                     ===================================== -->
+                <div id="view-intro" class="view-section active">
+                    <div class="dashboard-grid">
                         
-                        <div class="strategy-grid">
-                            <div class="strategy-card glass-panel">
-                                <h3><i data-lucide="wheat"></i> Crop Impact Analysis</h3>
-                                <div id="impact-content" class="strategy-text"></div>
+                        <!-- Problem & Solution -->
+                        <section class="card span-6 intro-card">
+                            <div class="card-header"><h3><i data-lucide="alert-circle"></i> The Problem</h3></div>
+                            <div class="pitch-content">
+                                <ul class="pitch-list">
+                                    <li><b>Lack of Microclimate Data:</b> Over 70% of smallholder farmers lack localized automated data systems. Reliance on distant macro-weather stations causes massive discrepancies (Δ 2-5°C, 10-20% humidity variations) leading to poor localized farming decisions.</li>
+                                    <li><b>Pest & Disease Devastation:</b> Pests and diseases claim 20% to 40% of global agricultural yields annually. Traditional methods rely on late visual detection when crop damage is already irreversible.</li>
+                                    <li><b>Prohibitive Technology Costs:</b> Current European and Israeli AgriTech solutions are exceptionally expensive (upwards of $30,000/system), rendering them fundamentally inaccessible for farmers in developing nations (average income ~$2,000-$4,000/year).</li>
+                                </ul>
                             </div>
-                            <div class="strategy-card glass-panel">
-                                <h3><i data-lucide="hard-hat"></i> Labor Safety Protocol</h3>
-                                <div id="labor-content" class="strategy-text"></div>
+                        </section>
+                        <section class="card span-6 intro-card">
+                            <div class="card-header"><h3><i data-lucide="lightbulb"></i> The AgriScopeX Solution</h3></div>
+                            <div class="pitch-content">
+                                <p style="color:var(--text-secondary); margin-bottom: 0.8rem; font-size: 0.95rem; font-weight: 500;">An affordable, "All-in-One" AI & IoT Monitoring Platform tailored specifically for tropical climates, starting at just $3,600 with >99% diagnostic accuracy.</p>
+                                <ul class="pitch-list">
+                                    <li><b>Multi-Angle NIR Camera Network:</b> Integrates one 360° rotating camera and four fixed near-infrared (NIR) cameras covering a 50-meter radius, detecting pest oviposition and crop stress well before visible symptoms appear.</li>
+                                    <li><b>Autonomous Microclimate Station:</b> 100% off-grid self-sustaining telemetry hub powered by an integrated Solar Energy storage system, ensuring continuous data transmission even during severe weather.</li>
+                                    <li><b>Predictive AI Sandbox:</b> Our localized deep machine learning core continuously generates actionable recommendations to automate irrigation, optimize fertigation, and drive precise bio-pesticide deployments.</li>
+                                </ul>
                             </div>
-                        </div>
-                    </div>
+                        </section>
 
-                    <!-- Tab 3: Data Table -->
-                    <div class="tab-panel" id="tab-data">
-                        <div class="table-container glass-panel">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Timestamp</th>
-                                        <th>Temp (°C)</th>
-                                        <th>Humidity (%)</th>
-                                        <th>Wind (m/s)</th>
-                                        <th>GHI (W/m²)</th>
-                                        <th>Risk Threshold</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="data-table-body">
-                                    <!-- Populated by JS -->
-                                </tbody>
-                            </table>
-                        </div>
+                        <!-- Market Mapping - TAM/SAM/SOM -->
+                        <section class="card span-12 intro-card">
+                            <div class="card-header"><h3><i data-lucide="pie-chart"></i> Market Opportunity & Sizing</h3></div>
+                            <div class="market-stats">
+                                <div class="stat-box"><strong>$198.3 Million USD</strong><span>Total Addressable Market (TAM)</span><small>Targeting 34,555 Farms & Agritech Cooperatives Nationwide</small></div>
+                                <div class="stat-box"><strong>$25.3 Million USD</strong><span>Serviceable Available Market (SAM)</span><small>Capturing 20% Core Smart Farms & 10% Cooperatives</small></div>
+                                <div class="stat-box accent"><strong>$490,000 USD</strong><span>Serviceable Obtainable Market (SOM)</span><small>3-Year Target: ~155 Initial Deployments</small></div>
+                            </div>
+                        </section>
+
+                        <!-- Business Model -->
+                        <section class="card span-7 intro-card">
+                            <div class="card-header"><h3><i data-lucide="briefcase"></i> Sustainable Business Model</h3></div>
+                            <div class="price-tiers">
+                                <div class="tier">
+                                    <h4>Basic Monitoring</h4>
+                                    <div class="price">$3,600 USD</div>
+                                    <small>Pilot / Small-scale Farms</small>
+                                </div>
+                                <div class="tier popular">
+                                    <h4>Smart Farm</h4>
+                                    <div class="price">$4,800 USD</div>
+                                    <small>Medium Scale, AI Alerts Included</small>
+                                </div>
+                                <div class="tier">
+                                    <h4>Premium Intelligence</h4>
+                                    <div class="price">$6,200 USD</div>
+                                    <small>Enterprise, Regional Analysis</small>
+                                </div>
+                            </div>
+                            <p class="text-center mt-2" style="color:var(--text-secondary); font-size:0.85rem;">* Secondary revenue streams through Software-as-a-Service Subscriptions (Predictive AI, Advanced Data APIs: $1,000 - $2,500/module) and Equipment Leasing Models (0-2% APR).</p>
+                        </section>
+
+                        <!-- Financials & Team -->
+                        <section class="card span-5 intro-card">
+                            <div class="card-header"><h3><i data-lucide="trending-up"></i> Financials & Founding Team</h3></div>
+                            <div class="pitch-content">
+                                <p style="font-size: 0.9rem; margin-bottom: 0.8rem;">Favorable cost structure with estimated Annual Fixed Costs at <b>~$7,100 USD</b>. Target Break-Even Point (BEP) projected at <b>~$9,700 USD</b>.</p>
+                                <div class="team-grid">
+                                    <div class="team-tag">Tran Tin Dung <small>Founder / Marketing Lead</small></div>
+                                    <div class="team-tag">Nguyen Bao Han <small>Co-Founder / Business Lead</small></div>
+                                    <div class="team-tag">N.X. Phuong Ngan <small>AI & Commercial Dev Lead</small></div>
+                                    <div class="team-tag">Tran Thi Kieu Vy <small>Operations Lead</small></div>
+                                    <div class="team-tag">Vo Thien Nhan <small>Core Tech & AI Lead</small></div>
+                                </div>
+                            </div>
+                        </section>
+
                     </div>
                 </div>
-            </section>
-        </div>
+                <!-- =====================================
+                     VIEW: DASHBOARD OVERVIEW 
+                     ===================================== -->
+                <div id="view-dashboard" class="view-section">
+                    <div class="section-title"><h2>System Overview</h2></div>
+                    <div class="kpi-flex">
+                        <div class="kpi-card">
+                            <i data-lucide="activity"></i>
+                            <div><span>System Status</span><strong class="text-green">Optimal</strong></div>
+                        </div>
+                        <div class="kpi-card">
+                            <i data-lucide="alert-triangle"></i>
+                            <div><span>Active Scanning</span><strong id="kpi-alerts" class="text-warning">Analyzing...</strong></div>
+                        </div>
+                        <div class="kpi-card">
+                            <i data-lucide="leaf"></i>
+                            <div><span>Crop Health Index</span><strong class="text-green" id="kpi-health">92%</strong></div>
+                        </div>
+                        <div class="kpi-card">
+                            <i data-lucide="zap"></i>
+                            <div><span>Solar Grid</span><strong id="kpi-power">Stable</strong></div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <section class="card span-6">
+                            <div class="card-header"><h3><i data-lucide="globe"></i> Farm Wide Heatmap</h3></div>
+                            <div class="farm-map" id="farm-map-mini">
+                                <div class="map-grid"></div><div class="radar-scan"></div>
+                                <div id="mini-hotspot-container"></div>
+                            </div>
+                        </section>
+                        <section class="card span-6">
+                            <div class="card-header"><h3><i data-lucide="clock"></i> Recent AI Activity</h3></div>
+                            <div class="ai-feed" id="ai-feed-mini"></div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- =====================================
+                     VIEW: PEST INTELLIGENCE
+                     ===================================== -->
+                <div id="view-pest" class="view-section">
+                    <div class="section-title"><h2>Pest Intelligence Center</h2></div>
+                    <div class="dashboard-grid">
+                        <section class="card span-8">
+                            <div class="card-header">
+                                <h3><i data-lucide="scan"></i> Deep Scan Radar (Zone A - F)</h3>
+                                <span class="badge warning" id="pest-alert-badge">Scanning...</span>
+                            </div>
+                            <div class="farm-map tall">
+                                <div class="map-grid"></div><div class="radar-scan"></div>
+                                <div id="hotspot-container"></div>
+                            </div>
+                        </section>
+                        <section class="card span-4">
+                            <div class="card-header"><h3><i data-lucide="microscope"></i> Threat Analysis</h3></div>
+                            <div class="threat-list" id="threat-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- =====================================
+                     VIEW: ENVIRONMENT
+                     ===================================== -->
+                <div id="view-env" class="view-section">
+                    <div class="section-title"><h2>Environmental Sensors</h2></div>
+                    <div class="dashboard-grid">
+                        <section class="card span-12">
+                            <div class="card-header"><h3><i data-lucide="radio-tower"></i> Live Telemetry</h3></div>
+                            <div class="env-grid">
+                                <div class="env-metric">
+                                    <i data-lucide="sun-dim" class="env-icon" style="color: var(--accent-yellow)"></i>
+                                    <div class="env-info"><span>Solar Radiation</span><strong id="val-solar-rad">850 W/m²</strong></div>
+                                </div>
+                                <div class="env-metric">
+                                    <i data-lucide="thermometer" class="env-icon" style="color: var(--accent-orange)"></i>
+                                    <div class="env-info"><span>Temperature</span><strong id="val-temp">32.4 °C</strong></div>
+                                </div>
+                                <div class="env-metric">
+                                    <i data-lucide="droplets" class="env-icon" style="color: var(--secondary-blue)"></i>
+                                    <div class="env-info"><span>Humidity</span><strong id="val-hum">65.2 %</strong></div>
+                                </div>
+                                <div class="env-metric">
+                                    <i data-lucide="wind" class="env-icon" style="color: var(--text-light)"></i>
+                                    <div class="env-info"><span>Wind Speed</span><strong id="val-wind">4.5 m/s</strong></div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="card span-12">
+                            <div class="card-header"><h3><i data-lucide="activity"></i> 24h Environmental Trend</h3></div>
+                            <!-- Chart placeholder -->
+                            <div id="env-chart" class="plotly-container tall-chart"></div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- =====================================
+                     VIEW: SOIL HEALTH
+                     ===================================== -->
+                <div id="view-soil" class="view-section">
+                    <div class="section-title"><h2>Soil Health & Nutrition Matrix</h2></div>
+                    <div class="dashboard-grid">
+                        <section class="card span-6">
+                            <div class="card-header"><h3><i data-lucide="flask-conical"></i> Spectrometry Analysis</h3></div>
+                            <div class="soil-stats" style="flex:1;">
+                                <div class="bar-group">
+                                    <div class="bar-label"><span>Moisture Level</span> <span id="soil-moist-val">48%</span></div>
+                                    <div class="progress-bg"><div class="progress-fill" id="soil-moist-bar" style="width: 48%; background: var(--secondary-blue);"></div></div>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar-label"><span>Nitrogen (N)</span> <span id="soil-n-val">85%</span></div>
+                                    <div class="progress-bg"><div class="progress-fill" id="soil-n-bar" style="width: 85%; background: var(--primary-green);"></div></div>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar-label"><span>Phosphorus (P)</span> <span id="soil-p-val">60%</span></div>
+                                    <div class="progress-bg"><div class="progress-fill" id="soil-p-bar" style="width: 60%; background: var(--secondary-brown);"></div></div>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar-label"><span>Potassium (K)</span> <span id="soil-k-val">72%</span></div>
+                                    <div class="progress-bg"><div class="progress-fill" id="soil-k-bar" style="width: 72%; background: var(--accent-orange);"></div></div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="card span-6">
+                            <div class="card-header"><h3><i data-lucide="droplets"></i> Smart Irrigation Status</h3></div>
+                            <div class="irrigation-status">
+                                <div class="status-circle active" id="irr-a">Zone A</div>
+                                <div class="status-circle" id="irr-b">Zone B</div>
+                                <div class="status-circle" id="irr-c">Zone C</div>
+                            </div>
+                            <div class="soil-recommendation mt-2" id="soil-rec">
+                                <i data-lucide="info"></i> <span>AI: Optimal conditions. No irrigation needed today.</span>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- =====================================
+                     VIEW: SOLAR ENERGY
+                     ===================================== -->
+                <div id="view-solar" class="view-section">
+                    <div class="section-title"><h2>Solar Energy Grid Systems</h2></div>
+                    <div class="dashboard-grid">
+                        <section class="card span-5">
+                            <div class="card-header"><h3><i data-lucide="battery-charging"></i> Power Storage Nodes</h3></div>
+                            <div class="solar-content">
+                                <div class="battery-wrapper">
+                                    <div class="battery-tip"></div>
+                                    <div class="battery-body">
+                                        <div class="battery-level" id="battery-level"></div>
+                                    </div>
+                                </div>
+                                <div class="solar-stats">
+                                    <div class="stat"><span class="label">Storage Node 1</span><strong id="batt-pct">78%</strong></div>
+                                    <div class="stat"><span class="label">Grid Efficiency</span><strong id="solar-eff">94.2%</strong></div>
+                                    <div class="stat"><span class="label">Status</span><strong class="text-green flash-text">Charging...</strong></div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="card span-7">
+                            <div class="card-header"><h3><i data-lucide="zap"></i> Power Generation vs Usage</h3></div>
+                            <div id="solar-chart" class="plotly-container"></div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- =====================================
+                     VIEW: SEASONAL ANALYTICS
+                     ===================================== -->
+                <div id="view-season" class="view-section">
+                    <div class="section-title"><h2>Seasonal Analytics Center</h2></div>
+                    <div class="dashboard-grid">
+                        <section class="card span-8">
+                            <div class="card-header"><h3><i data-lucide="line-chart"></i> AI Yield Predictor Engine</h3></div>
+                            <div id="season-chart" class="plotly-container tall-chart"></div>
+                        </section>
+                        <section class="card span-4">
+                            <div class="card-header"><h3><i data-lucide="calendar"></i> Macro Crop Timeline</h3></div>
+                            <ul class="timeline">
+                                <li class="done">Seedling Phase <span class="time">Completed on Mar 01</span></li>
+                                <li class="active">Vegetative Stage <span class="time">In Progress - 85% Health</span></li>
+                                <li>Flowering Phase <span class="time">Expected in 12 days</span></li>
+                                <li>Pre-Harvest Verification <span class="time">Expected in 40 days</span></li>
+                                <li>Final Harvest <span class="time">Expected in 45 days</span></li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- =====================================
+                     VIEW: AI INSIGHTS
+                     ===================================== -->
+                <div id="view-ai" class="view-section">
+                    <div class="section-title"><h2>AI Diagnostic Logs & Reasoning</h2></div>
+                    <div class="dashboard-grid">
+                        <section class="card span-12">
+                            <div class="card-header">
+                                <h3><i data-lucide="cpu"></i> Full System Diagnostics Feed</h3>
+                                <div class="typing-indicator">
+                                    <span class="dot-1"></span><span class="dot-2"></span><span class="dot-3"></span>
+                                </div>
+                            </div>
+                            <!-- Big AI feed container -->
+                            <div class="ai-feed large" id="ai-feed-main"></div>
+                        </section>
+                    </div>
+                </div>
+
+            </div>
+        </main>
     </div>
-    
+
     <script src="script.js"></script>
 </body>
 </html>
